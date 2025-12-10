@@ -3,51 +3,69 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reaction Duel</title>
+<title>(re)action Duel</title>
 <style>
   body {
-    font-family: Arial, sans-serif;
-    background: #111;
+    font-family: 'Arial', sans-serif;
+    background: #0b0b0f;
     color: #fff;
-    text-align: center;
     margin: 0;
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  h1, h2 {
+    text-shadow: 0 0 10px #a259ff, 0 0 20px #a259ff;
   }
   #menu, #game, #result {
     display: none;
+    text-align: center;
     margin-top: 50px;
   }
-  #menu button, #result button {
-    padding: 10px 20px;
-    font-size: 18px;
+  #menu button, #result button, #reactionBtn {
+    padding: 15px 30px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #fff;
+    background: linear-gradient(45deg, #a259ff, #ff3ecf);
+    border: none;
+    border-radius: 12px;
     cursor: pointer;
+    text-shadow: 0 0 5px #fff;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 20px #a259ff;
+  }
+  #menu button:hover, #result button:hover, #reactionBtn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 30px #ff3ecf;
   }
   #duel {
     display: flex;
     justify-content: center;
     align-items: center;
+    gap: 150px;
     margin-top: 50px;
-    gap: 100px;
   }
   .player, .ai {
-    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    cursor: pointer;
-  }
-  .lamp {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: gray;
-    margin-bottom: 10px;
-  }
-  img {
-    width: 100px;
   }
   .score {
     font-size: 24px;
+    margin-top: 20px;
+    text-shadow: 0 0 10px #a259ff;
+  }
+  #reactionBtn {
+    margin-top: 50px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: gray;
+  }
+  #result img {
+    width: 150px;
     margin-top: 20px;
   }
 </style>
@@ -55,30 +73,30 @@
 <body>
 
 <div id="menu">
-  <h1>Reaction Duel</h1>
+  <h1>(re)action Duel</h1>
   <button id="startBtn">Start Game</button>
 </div>
 
 <div id="game">
   <h2 id="countdown">3</h2>
   <div id="duel">
-    <div class="player" id="playerField">
-      <div class="lamp" id="playerLamp"></div>
-      <img src="images/player.png" alt="Player">
+    <div class="player">
+      <img src="images/player.png" alt="Player" width="120">
       <div>YOU</div>
     </div>
     <div class="ai">
-      <div class="lamp" id="aiLamp"></div>
-      <img src="images/ganster.png" alt="AI">
-      <div>AI</div>
+      <img src="images/ganster.png" alt="AI" width="120">
+      <div>(re)dacted</div>
     </div>
   </div>
+  <button id="reactionBtn"></button>
   <div class="score" id="score">Player: 0 | AI: 0</div>
 </div>
 
 <div id="result">
   <h2 id="resultText"></h2>
-  <button id="restartBtn">Restart Game</button>
+  <img id="winnerImg" src="" alt="Winner">
+  <button id="restartBtn">(re)start Game</button>
 </div>
 
 <script>
@@ -89,11 +107,10 @@ const startBtn = document.getElementById('startBtn');
 const restartBtn = document.getElementById('restartBtn');
 
 const countdownEl = document.getElementById('countdown');
-const playerLamp = document.getElementById('playerLamp');
-const aiLamp = document.getElementById('aiLamp');
-const playerField = document.getElementById('playerField');
+const reactionBtn = document.getElementById('reactionBtn');
 const scoreEl = document.getElementById('score');
 const resultText = document.getElementById('resultText');
+const winnerImg = document.getElementById('winnerImg');
 
 let playerScore = 0;
 let aiScore = 0;
@@ -120,8 +137,7 @@ function startGame() {
 function startRound() {
   countdownEl.textContent = '3';
   lampOn = false;
-  playerLamp.style.background = 'gray';
-  aiLamp.style.background = 'gray';
+  reactionBtn.style.background = 'gray';
 
   let count = 3;
   const countdownInterval = setInterval(() => {
@@ -138,49 +154,49 @@ function startRound() {
 
 function turnLampOn() {
   lampOn = true;
-  playerLamp.style.background = 'green';
+  reactionBtn.style.background = 'green';
+
   const aiReactionTime = 250; // мс
   aiTimeout = setTimeout(() => {
     if (lampOn) {
-      aiLamp.style.background = 'green';
       aiScore++;
+      reactionBtn.style.background = 'gray';
+      lampOn = false;
       endRound('AI');
     }
   }, aiReactionTime);
 }
 
-function endRound(winner) {
-  lampOn = false;
-  clearTimeout(aiTimeout);
-  if (winner === 'Player') {
+reactionBtn.addEventListener('click', () => {
+  if (lampOn) {
     playerScore++;
-  } else if (winner === 'AI') {
-    aiScore++;
+    reactionBtn.style.background = 'gray';
+    lampOn = false;
+    clearTimeout(aiTimeout);
+    endRound('Player');
   }
+});
+
+function endRound(winner) {
   scoreEl.textContent = `Player: ${playerScore} | AI: ${aiScore}`;
 
   if (playerScore === 2 || aiScore === 2 || round === 3) {
-    setTimeout(showResult, 500);
+    setTimeout(showResult, 800);
   } else {
     round++;
     setTimeout(startRound, 1000);
   }
 }
 
-playerField.addEventListener('click', () => {
-  if (lampOn) {
-    playerLamp.style.background = 'green';
-    endRound('Player');
-  }
-});
-
 function showResult() {
   game.style.display = 'none';
   result.style.display = 'block';
   if (playerScore > aiScore) {
     resultText.textContent = 'You won!';
+    winnerImg.src = 'images/player.png';
   } else {
     resultText.textContent = 'You lose!';
+    winnerImg.src = 'images/ganster.png';
   }
 }
 
